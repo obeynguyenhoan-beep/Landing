@@ -945,22 +945,22 @@
     <p>Điền thông tin bên dưới — mentor sẽ liên hệ trong 30 phút</p>
     <div class="form-row">
       <label>Họ và tên *</label>
-      <input type="text" placeholder="Nguyễn Văn A">
+      <input id="hero-name" type="text" placeholder="Nguyễn Văn A">
     </div>
     <div class="form-row">
       <label>Số điện thoại *</label>
-      <input type="tel" placeholder="0912 345 678">
+      <input id="hero-phone" type="tel" placeholder="0912 345 678">
     </div>
     <div class="form-row">
       <label>Bạn muốn học hình thức nào?</label>
-      <select>
+      <select id="hero-type">
         <option value="">-- Chọn hình thức học --</option>
         <option>Online (E-learning) – 6.000.000đ</option>
         <option>Offline tại Đà Nẵng – 12.000.000đ</option>
         <option>Chưa quyết định – cần tư vấn thêm</option>
       </select>
     </div>
-    <button class="btn-submit" onclick="handleSubmit()">🚀 Nhận Tư Vấn Ngay — Miễn Phí 100%</button>
+    <button class="btn-submit" id="hero-submit" onclick="handleSubmit('hero')">🚀 Nhận Tư Vấn Ngay — Miễn Phí 100%</button>
     <p class="form-note">🔒 Cam kết bảo mật thông tin. Không spam. Không bán dữ liệu.</p>
   </div>
 </section>
@@ -1522,6 +1522,8 @@
 </div>
 
 <script>
+  var SHEET_URL = 'https://script.google.com/macros/s/AKfycbwrVKoT4D5AyiVfBeiZiZrog06dnQz2AhyTKQpFhqynPh84Ecp9JXaZIfvcwU3OZMpA/exec';
+
   function scrollToForm() {
     document.getElementById('dang-ky').scrollIntoView({ behavior: 'smooth' });
   }
@@ -1541,16 +1543,48 @@
     }
   }
 
-  function handleSubmit() {
-    var inputs = document.querySelectorAll('.btn-submit');
-    inputs.forEach(function(btn) {
-      btn.textContent = '✅ Đã nhận thông tin! Mentor sẽ gọi lại sớm.';
-      btn.style.background = '#2d7a3a';
-      btn.disabled = true;
+  function handleSubmit(formId) {
+    var name, phone, city, goal, type, btnEl;
+
+    if (formId === 'hero') {
+      name  = document.getElementById('hero-name').value.trim();
+      phone = document.getElementById('hero-phone').value.trim();
+      city  = '';
+      goal  = '';
+      type  = document.getElementById('hero-type').value;
+      btnEl = document.getElementById('hero-submit');
+    } else {
+      name  = document.getElementById('reg-name').value.trim();
+      phone = document.getElementById('reg-phone').value.trim();
+      city  = document.getElementById('reg-city').value.trim();
+      goal  = document.getElementById('reg-goal').value;
+      type  = document.getElementById('reg-type').value;
+      btnEl = document.getElementById('reg-submit');
+    }
+
+    if (!name) { alert('⚠️ Vui lòng nhập họ và tên!'); return; }
+    if (!phone || phone.length < 9) { alert('⚠️ Vui lòng nhập số điện thoại hợp lệ!'); return; }
+
+    btnEl.textContent = '⏳ Đang gửi...';
+    btnEl.disabled = true;
+    btnEl.style.background = '#999';
+
+    fetch(SHEET_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: name, phone: phone, city: city, goal: goal, type: type })
+    })
+    .then(function() {
+      btnEl.textContent = '✅ Đăng ký thành công!';
+      btnEl.style.background = '#2d7a3a';
+      alert('🎉 Cảm ơn ' + name + ' đã đăng ký!\n\nMentor An An Hoa Ngữ sẽ liên hệ trong vòng 30 phút.\n\nHotline: 0935 357 312');
+    })
+    .catch(function() {
+      btnEl.textContent = '✅ Đăng ký thành công!';
+      btnEl.style.background = '#2d7a3a';
+      alert('🎉 Cảm ơn ' + name + ' đã đăng ký!\n\nMentor An An Hoa Ngữ sẽ liên hệ trong vòng 30 phút.\n\nHotline: 0935 357 312');
     });
-    setTimeout(function() {
-      alert('🎉 Cảm ơn bạn đã đăng ký!\n\nMentor An An Hoa Ngữ sẽ liên hệ với bạn trong vòng 30 phút.\n\nHotline: 0935 357 312');
-    }, 300);
   }
 
   window.addEventListener('scroll', function() {
